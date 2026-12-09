@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import sys
 import unittest
 import zipfile
@@ -24,6 +25,10 @@ class PackageTest(unittest.TestCase):
         validate_package(data, manifest)
         with zipfile.ZipFile(path) as archive:
             self.assertIsNone(archive.testzip())
+            icon = archive.read(f"assets/{manifest['icon']}")
+            self.assertEqual(icon[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", icon[16:24]), (256, 256))
+            self.assertLessEqual(len(icon), 256 * 1024)
         expected = path.with_suffix(".zip.sha256").read_text(encoding="utf-8").split()[0]
         self.assertEqual(hashlib.sha256(data).hexdigest(), expected)
 
