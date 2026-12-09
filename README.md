@@ -6,8 +6,6 @@
 
 A native dashboard card for **Kiosk Satellite 2026.12.10 or newer**. See open doors, unlocked locks, or both at a glance. Tap for details and lock eligible doors with confirmation. No Home Assistant group, template helper, or manually added popup is required.
 
-> **Safety:** Confirmation was checked using a non-locking test action; actual lock commands have not been tested. Do not rely on this card for security.
-
 ## Install and set up
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/ks-door-card)
