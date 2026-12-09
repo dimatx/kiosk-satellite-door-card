@@ -10,9 +10,9 @@ See your doors and locks at a glance on your **Kiosk Satellite** dashboard. Tap 
 
 ## Install
 
-[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/ks-door-card)
+[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/kiosk-satellite-door-card)
 
-Use the button above, or add `https://github.com/dimatx/ks-door-card` under **Settings → Plugin Manager → Add plugin**. Enable **Door card** on each kiosk that will show it.
+Use the button above, or add `https://github.com/dimatx/kiosk-satellite-door-card` under **Settings → Plugin Manager → Add plugin**. Enable **Door card** on each kiosk that will show it.
 
 ## Set up your card
 
@@ -48,7 +48,7 @@ The card fits its content by default. Use **Size** in the dashboard editor to ad
 
 ## Building and releasing
 
-For a local developer ZIP, run `python tools/build.py <path-to-ks-door-card>` from a checkout of the [Kiosk Satellite plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
+For a local developer ZIP, run `python tools/build.py <path-to-kiosk-satellite-door-card>` from a checkout of the [Kiosk Satellite plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
 
 Set `KS_PLUGIN_SDK` to that SDK checkout and run `python tests/test_package.py` from this repository to validate the manifest and built package.
 
@@ -56,7 +56,7 @@ Run `node --test tests/test_appearance.js` to check the summary's appearance and
 
 For repository installs, publish a stable release tagged `vX.Y.Z`. The **Release** workflow builds the tagged source and attaches the manifest, ZIP and SHA-256 checksum. Once it succeeds, run the SDK's [Community Plugins check](https://github.com/jxlarrea/kiosk-satellite-plugins#submit-your-plugin) before submitting to the directory.
 
-For help or bug reports, use [GitHub Issues](https://github.com/dimatx/ks-door-card/issues).
+For help or bug reports, use [GitHub Issues](https://github.com/dimatx/kiosk-satellite-door-card/issues).
 
 ## License
 
