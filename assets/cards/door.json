@@ -2,8 +2,17 @@
   "type": "box",
   "padding": "=config.grid_options.rows == 1 ? [4, 8, 4, 13] : [8, 10]",
   "radius": "=size.radius",
-  "fill": "=data.doors.severity == 'alert' ? '#842029' : data.doors.severity == 'ok' ? null : '#624410'",
-  "tap": {"action": "navigate", "navigation_path": "#doors"},
+  "fill": "=len(alert) > 0 ? '#842029' : len(warning) > 0 ? '#624410' : null",
+  "let": {
+    "open": "=filter(config.doors, d => d.contact != null && d.contact != '' && state(d.contact) == 'on')",
+    "jammed": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'jammed')",
+    "unlocked": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
+    "unknown": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off' && state(d.contact) != 'unavailable') || (d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'unlocked' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking' && state(d.lock) != 'jammed' && state(d.lock) != 'unavailable'))",
+    "unavailable": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'unavailable') || (d.lock != null && d.lock != '' && state(d.lock) == 'unavailable'))",
+    "actionable": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
+    "alert": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'on') || (d.lock != null && d.lock != '' && (state(d.lock) == 'unlocked' || state(d.lock) == 'jammed')))",
+    "warning": "=filter(config.doors, d => (d.lock != null && d.lock != '' && (state(d.lock) == 'unknown' || state(d.lock) == 'unavailable')) || (d.contact != null && d.contact != '' && (state(d.contact) == 'unknown' || state(d.contact) == 'unavailable')))"
+  },
   "child": {
     "type": "row",
     "gap": 10,
@@ -14,12 +23,12 @@
         "width": "=config.grid_options.rows == 1 ? 26 : 32",
         "height": "=config.grid_options.rows == 1 ? 26 : 32",
         "radius": 999,
-        "fill": "=data.doors.severity == 'ok' ? '#174C35' : null",
+        "fill": "=len(alert) == 0 && len(warning) == 0 ? '#174C35' : null",
         "child": {
           "type": "icon",
-          "icon": "=data.doors.severity == 'alert' ? 'mdi:door-open' : data.doors.severity == 'ok' ? 'mdi:door-closed-lock' : 'mdi:alert-circle-outline'",
+          "icon": "=len(alert) > 0 ? 'mdi:door-open' : len(warning) > 0 ? 'mdi:alert-circle-outline' : 'mdi:door-closed-lock'",
           "size": "=config.grid_options.rows == 1 ? 16 : 18",
-          "color": "=data.doors.severity == 'ok' ? '#A5E9C2' : '#FFFFFF'"
+          "color": "=len(alert) == 0 && len(warning) == 0 ? '#A5E9C2' : '#FFFFFF'"
         }
       },
       {
@@ -29,8 +38,8 @@
         "gap": 4,
         "flex": 1,
         "children": [
-          {"type": "text", "text": "Door", "visible": "=config.grid_options.rows != 1", "size": "=size.state", "color": "=data.doors.severity == 'ok' ? skin.muted : '#FFFFFF'"},
-          {"type": "text", "text": "=data.doors.summary ?? 'Connecting to Door card'", "size": "=size.name", "weight": "semibold", "line_height": 1.1, "max_lines": "=config.grid_options.rows == 1 ? clamp(floor((size.row - 8) / (size.name * 1.1)), 1, 2) : 3", "color": "=data.doors.severity == 'ok' ? skin.text : '#FFFFFF'"}
+          {"type": "text", "text": "Doors", "visible": "=config.grid_options.rows != 1", "size": "=size.state", "color": "=len(alert) == 0 && len(warning) == 0 ? skin.muted : '#FFFFFF'"},
+          {"type": "text", "text": "=len(open) > 0 ? join(map(open, d => d.label + ' open'), ', ') : len(unlocked) > 0 ? join(map(unlocked, d => d.label + ' unlocked'), ', ') : len(jammed) > 0 ? join(map(jammed, d => d.label + ' jammed'), ', ') : len(warning) > 0 ? join(map(warning, d => d.label), ', ') : 'All clear'", "size": "=size.name", "weight": "semibold", "line_height": 1.1, "max_lines": "=config.grid_options.rows == 1 ? clamp(floor((size.row - 8) / (size.name * 1.1)), 1, 2) : 3", "color": "=len(alert) == 0 && len(warning) == 0 ? skin.text : '#FFFFFF'"}
         ]
       }
     ]

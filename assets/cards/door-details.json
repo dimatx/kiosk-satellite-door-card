@@ -2,99 +2,58 @@
   "type": "box",
   "padding": [12, 16],
   "radius": "=size.radius",
+  "let": {
+    "open": "=filter(config.doors, d => d.contact != null && d.contact != '' && state(d.contact) == 'on')",
+    "unlocked": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
+    "jammed": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'jammed')",
+    "actionable": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
+    "issues": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'on') || (d.lock != null && d.lock != '' && (state(d.lock) == 'unlocked' || state(d.lock) == 'jammed')))",
+    "unknown": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off' && state(d.contact) != 'unavailable') || (d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'unlocked' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking' && state(d.lock) != 'jammed' && state(d.lock) != 'unavailable'))",
+    "unavailable": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'unavailable') || (d.lock != null && d.lock != '' && state(d.lock) == 'unavailable'))"
+  },
   "child": {
     "type": "column",
     "align": "stretch",
-    "gap": 8,
+    "gap": 10,
     "children": [
-      {"type": "text", "text": "=data.doors.monitoringIssue ? data.doors.summary : (data.doors.notice != null && data.doors.notice != '' ? data.doors.notice : (data.doors.hasIssues ? 'Needs attention' : (data.doors.summary ?? 'Connecting to Door card')))", "visible": "=!data.doors.confirming", "size": "=size.name", "weight": "semibold", "max_lines": 2, "color": "=skin.text"},
       {
         "type": "box",
-        "visible": "=data.doors.hasLocks && !data.doors.confirming",
+        "visible": "=len(actionable) > 0",
         "padding": [10, 12],
         "radius": "=size.radius",
         "fill": "=skin.box",
-        "opacity": "=data.doors.canLock ? 1 : 0.5",
-        "tap": {"action": "=data.doors.canLock ? 'navigate' : 'none'", "navigation_path": "ks://plugin/ks-door-card/lockAll"},
-        "child": {"type": "text", "text": "Lock all", "align": "center", "size": "=size.name", "weight": "semibold", "color": "=skin.text"}
-      },
-      {
-        "type": "column",
-        "visible": "=data.doors.confirming",
-        "align": "stretch",
-        "gap": 8,
-        "children": [
-          {"type": "text", "text": "Lock all doors?", "size": "=size.name", "weight": "semibold", "color": "=skin.text"},
-          {"type": "text", "text": "This also locks unlocked doors that are open. Unknown or unavailable locks are skipped.", "size": "=size.state", "max_lines": 4, "color": "=skin.muted"},
-          {
-            "type": "box",
-            "padding": [10, 12],
-            "radius": "=size.radius",
-            "fill": "=skin.box",
-            "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-door-card/cancelLockAll"},
-            "child": {"type": "text", "text": "Cancel", "align": "center", "size": "=size.name", "color": "=skin.text"}
-          },
-          {
-            "type": "box",
-            "padding": [10, 12],
-            "radius": "=size.radius",
-            "fill": "#842029",
-            "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-door-card/confirmLockAll"},
-            "child": {"type": "text", "text": "Confirm lock all", "align": "center", "size": "=size.name", "weight": "semibold", "color": "#FFFFFF"}
-          }
-        ]
+        "tap": {
+          "action": "perform-action",
+          "perform_action": "lock.lock",
+          "target": {"entity_id": "=map(actionable, d => d.lock)"},
+          "confirmation": {"text": "='Lock ' + len(actionable) + ' doors?'"}
+        },
+        "child": {"type": "text", "text": "='Lock all (' + len(actionable) + ')'", "align": "center", "size": "=size.name", "weight": "semibold", "color": "=skin.text"}
       },
       {
         "type": "repeat",
-        "visible": "=!data.doors.confirming",
-        "items": "=slice(data.doors.rows, data.doors.page * 3, (data.doors.page + 1) * 3)",
+        "items": "=slice(config.doors, 0, 24)",
         "as": "door",
         "direction": "column",
-        "gap": 4,
+        "gap": 6,
         "template": {
           "type": "box",
           "padding": [6, 8],
           "radius": "=size.radius",
-          "fill": "=door.severity == 'alert' ? '#842029' : door.severity == 'warning' ? '#624410' : skin.box",
-          "tap": {"action": "more-info", "entity": "=door.entity"},
+          "visible": "=((door.contact != null && door.contact != '' && (state(door.contact) == 'on' || state(door.contact) == 'unknown' || state(door.contact) == 'unavailable')) || (door.lock != null && door.lock != '' && (state(door.lock) == 'unlocked' || state(door.lock) == 'jammed' || state(door.lock) == 'unknown' || state(door.lock) == 'unavailable')))",
+          "fill": "=door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? '#842029' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? '#842029' : door.lock != null && door.lock != '' && state(door.lock) == 'unlocked' ? '#842029' : '#624410'",
+          "tap": {"action": "more-info", "entity": "=door.lock != null && door.lock != '' ? door.lock : door.contact"},
           "child": {
             "type": "row",
             "align": "center",
             "gap": 8,
             "children": [
-              {"type": "icon", "icon": "=door.severity == 'alert' ? 'mdi:door-open' : door.severity == 'warning' ? 'mdi:alert-circle-outline' : 'mdi:door-closed'", "size": 20, "color": "=door.severity == 'ok' ? skin.text : '#FFFFFF'"},
-              {"type": "text", "text": "=door.label", "size": "=size.name", "flex": 1, "max_lines": 1, "color": "=door.severity == 'ok' ? skin.text : '#FFFFFF'"},
-              {"type": "text", "text": "=door.status", "size": "=size.state", "max_lines": 2, "color": "=door.severity == 'ok' ? skin.muted : '#FFFFFF'"}
+              {"type": "icon", "icon": "=door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? 'mdi:alert-circle' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? 'mdi:door-open' : 'mdi:lock-open-alert'", "size": 20, "color": "#FFFFFF"},
+              {"type": "text", "text": "=door.label", "size": "=size.name", "flex": 1, "max_lines": 1, "color": "#FFFFFF"},
+              {"type": "text", "text": "=door.contact != null && door.contact != '' && state(door.contact) == 'on' ? 'open' : door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? 'jammed' : door.lock != null && door.lock != '' && state(door.lock) == 'unlocked' ? 'unlocked' : door.contact != null && door.contact != '' && state(door.contact) == 'unknown' ? 'contact unknown' : door.contact != null && door.contact != '' && state(door.contact) == 'unavailable' ? 'contact unavailable' : door.lock != null && door.lock != '' && state(door.lock) == 'unknown' ? 'lock unknown' : 'lock unavailable'", "size": "=size.state", "max_lines": 2, "color": "#FFFFFF"}
             ]
           }
         }
-      },
-      {
-        "type": "row",
-        "visible": "=!data.doors.confirming && (data.doors.hasPreviousPage || data.doors.hasNextPage)",
-        "gap": 8,
-        "children": [
-          {
-            "type": "box",
-            "flex": 1,
-            "padding": [8, 12],
-            "radius": "=size.radius",
-            "fill": "=skin.box",
-            "opacity": "=data.doors.hasPreviousPage ? 1 : 0.5",
-            "tap": {"action": "=data.doors.hasPreviousPage ? 'navigate' : 'none'", "navigation_path": "ks://plugin/ks-door-card/previousDoorPage"},
-            "child": {"type": "text", "text": "Previous", "align": "center", "size": "=size.state", "color": "=skin.text"}
-          },
-          {
-            "type": "box",
-            "flex": 1,
-            "padding": [8, 12],
-            "radius": "=size.radius",
-            "fill": "=skin.box",
-            "opacity": "=data.doors.hasNextPage ? 1 : 0.5",
-            "tap": {"action": "=data.doors.hasNextPage ? 'navigate' : 'none'", "navigation_path": "ks://plugin/ks-door-card/nextDoorPage"},
-            "child": {"type": "text", "text": "Next", "align": "center", "size": "=size.state", "color": "=skin.text"}
-          }
-        ]
       }
     ]
   }
