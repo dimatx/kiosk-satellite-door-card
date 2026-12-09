@@ -2,6 +2,8 @@
 
 A template-only dashboard card for **Kiosk Satellite 2026.12.10 or newer**. Pair door contacts with locks, see which doors need attention, and lock eligible doors from the card's own popup. No Java code, plugin commands, or manually added popup is required.
 
+> **Preview:** On-device validation is still pending. Verify rendering, Home Assistant state updates, popup behavior, and lock confirmation on your display before relying on lock actions.
+
 ## Install and set up
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/ks-door-card)

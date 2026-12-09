@@ -5,8 +5,6 @@
   "fill": "=len(alert) > 0 ? '#842029' : len(doors) == 0 || len(warning) > 0 ? '#624410' : null",
   "let": {
     "doors": "=config.doors ?? []",
-    "open": "=filter(doors, d => d.contact != null && d.contact != '' && state(d.contact) == 'on')",
-    "unlocked": "=filter(doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
     "alert": "=filter(doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'on') || (d.lock != null && d.lock != '' && (state(d.lock) == 'unlocked' || state(d.lock) == 'jammed')))",
     "warning": "=filter(doors, d => ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')) || (d.lock != null && d.lock != '' && (state(d.lock) == 'unknown' || state(d.lock) == 'unavailable')) || (d.contact != null && d.contact != '' && (state(d.contact) == 'unknown' || state(d.contact) == 'unavailable')))"
   },
