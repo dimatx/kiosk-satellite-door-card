@@ -14,9 +14,9 @@ A native dashboard card for **Kiosk Satellite 2026.12.10 or newer**. See open do
 
 1. Install using the button above, or paste `https://github.com/dimatx/ks-door-card` into **Settings → Plugin Manager → Add plugin**. Enable **Door card** on each kiosk that will show it.
 2. In the native dashboard editor, choose **Add card → Door**.
-3. Choose **Show**: **Open doors**, **Locks**, or **Doors and locks** (the default, preserving the original combined card).
-4. Choose **Healthy background**: **Full card** (the default) or **Icon only**, which uses a neutral card with a green icon circle. This choice applies to all three modes.
-5. In the card settings, add up to **24 doors**. Give each a short name (for example, **Front**) and select its open/close sensor, lock, or both. Each card keeps its own door list with the dashboard. Open doors ignores lock-only rows; Locks ignores contact-only rows.
+3. Choose **Show**: **Doors**, **Locks**, or **Doors and locks** (the default, preserving the original combined card).
+4. Choose how to show an all-clear state and an open, unlocked, or jammed alert: color the entire card (the defaults) or only the icon. These choices apply to all three modes. Missing and unknown readings remain amber.
+5. In the card settings, add up to **24 doors**. Give each a short name (for example, **Front**) and select its open/close sensor, lock, or both. Each card keeps its own door list with the dashboard. Doors ignores lock-only rows; Locks ignores contact-only rows.
 6. Tap the card to open its **Doors** popup. It lists relevant states and scrolls when needed.
 
 Rows without a sensor and lock are flagged as not configured. The card reads states and sends confirmed lock actions through the kiosk's existing Home Assistant connection; it sends no data to another service.
@@ -25,7 +25,7 @@ Rows without a sensor and lock are flagged as not configured. The card reads sta
 
 | Door or entity state | Card |
 | --- | --- |
-| A contact reports `on` | **Open**: alert in Open doors and Doors and locks. |
+| A contact reports `on` | **Open**: alert in Doors and Doors and locks. |
 | A lock reports `unlocked` | Alert in Locks and Doors and locks. |
 | A lock reports `jammed` | Alert in Locks and Doors and locks. |
 | A relevant contact or lock is missing, unknown, unavailable, or reports an unrecognized state | Warning. |
@@ -34,6 +34,8 @@ Rows without a sensor and lock are flagged as not configured. The card reads sta
 | No doors are configured | Prompts you to add doors; never shows all-clear. |
 
 Alerts take priority in the card summary, which shows one issue and a count of the others. Tap the card to see all relevant configured doors and locks: alerts and incomplete readings appear first, followed by transitional and healthy states. A door configured with both a contact and a lock appears once, with both states in the combined view. Tap a row to open its Home Assistant details.
+
+An alert can use a red full-card or icon-only background as configured. If an alert and an incomplete reading occur together, the alert appearance takes priority.
 
 The summary omits **open** and **unlocked** to save space. The popup shows the states; warnings, jammed locks and transitions remain explicit on the card.
 
@@ -56,6 +58,8 @@ The card fits its content by default, and its popup scrolls for long lists. Use 
 For a local developer ZIP, run `python tools/build.py <path-to-ks-door-card>` from a checkout of the [Kiosk Satellite plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
 
 Set `KS_PLUGIN_SDK` to that SDK checkout and run `python tests/test_package.py` from this repository to validate the manifest and built package.
+
+Run `node --test tests/test_appearance.js` to check the summary's appearance and wording.
 
 For repository installs, publish a stable release tagged `vX.Y.Z`. The **Release** workflow builds the tagged source and attaches the manifest, ZIP and SHA-256 checksum. Once it succeeds, run the SDK's [Community Plugins check](https://github.com/jxlarrea/kiosk-satellite-plugins#submit-your-plugin) before submitting to the directory.
 

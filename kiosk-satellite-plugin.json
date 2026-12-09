@@ -30,18 +30,28 @@
             "default": "combined",
             "options": [
               {"value": "combined", "label": "Doors and locks"},
-              {"value": "open", "label": "Open doors"},
+              {"value": "open", "label": "Doors"},
               {"value": "locks", "label": "Locks"}
             ]
           },
           {
             "key": "healthy_background",
             "type": "select",
-            "name": "Healthy background",
+            "name": "All closed / locked",
             "default": "full",
             "options": [
-              {"value": "full", "label": "Full card"},
-              {"value": "icon", "label": "Icon only"}
+              {"value": "full", "label": "Entire card green"},
+              {"value": "icon", "label": "Green icon only"}
+            ]
+          },
+          {
+            "key": "alert_background",
+            "type": "select",
+            "name": "Open / unlocked / jammed",
+            "default": "full",
+            "options": [
+              {"value": "full", "label": "Entire card red"},
+              {"value": "icon", "label": "Red icon only"}
             ]
           },
           {
