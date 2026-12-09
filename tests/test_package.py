@@ -1,0 +1,32 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import unittest
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sdk = os.environ.get("KS_PLUGIN_SDK")
+if not sdk:
+    raise SystemExit("Set KS_PLUGIN_SDK to the Kiosk Satellite plugin SDK checkout")
+sys.path.insert(0, str(Path(sdk) / "tools"))
+from community_plugins import validate_manifest, validate_package
+
+
+class PackageTest(unittest.TestCase):
+    def test_built_package_matches_valid_manifest(self):
+        manifest = json.loads((ROOT / "kiosk-satellite-plugin.json").read_text(encoding="utf-8"))
+        path = ROOT / "dist" / f"{manifest['id']}-{manifest['version']}.zip"
+        data = path.read_bytes()
+        validate_manifest(manifest)
+        validate_package(data, manifest)
+        with zipfile.ZipFile(path) as archive:
+            self.assertIsNone(archive.testzip())
+        expected = path.with_suffix(".zip.sha256").read_text(encoding="utf-8").split()[0]
+        self.assertEqual(hashlib.sha256(data).hexdigest(), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

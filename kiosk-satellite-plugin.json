@@ -4,6 +4,7 @@
   "id": "ks-door-card",
   "name": "Door card",
   "version": "0.2.0-preview.1",
+  "minAndroidSdk": 24,
   "minAppVersion": "2026.12.10",
   "description": "A native dashboard summary for paired door contacts and locks.",
   "author": "dimatx",

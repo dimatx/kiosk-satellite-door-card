@@ -2,7 +2,7 @@
 
 A template-only dashboard card for **Kiosk Satellite 2026.12.10 or newer**. Pair door contacts with locks, see which doors need attention, and lock eligible doors from the card's own popup. No Java code, plugin commands, or manually added popup is required.
 
-> **Preview:** On-device validation is still pending. Verify rendering, Home Assistant state updates, popup behavior, and lock confirmation on your display before relying on lock actions.
+> **Preview:** Rendering and popup behavior have been checked on a display. Confirmation was checked using a non-locking test action; actual lock commands have not been tested. Do not rely on this preview for security.
 
 ## Install and set up
 
@@ -10,7 +10,7 @@ A template-only dashboard card for **Kiosk Satellite 2026.12.10 or newer**. Pair
 
 1. Install using the button above, or paste `https://github.com/dimatx/ks-door-card` into **Settings → Plugin Manager → Add plugin**. Enable **Door card** on each kiosk that will show it.
 2. In the native dashboard editor, choose **Add card → Door**.
-3. In the card settings, add up to **24 doors**. Give each a name and select its open/close sensor, lock, or both. Each card keeps its own door list with the dashboard.
+3. In the card settings, add up to **24 doors**. Give each a short name (for example, **Front**) and select its open/close sensor, lock, or both. Each card keeps its own door list with the dashboard.
 4. Tap the card to open its **Doors** popup. It lists doors needing attention and scrolls when needed.
 
 Rows without a sensor and lock are flagged as not configured. The card uses the kiosk's existing Home Assistant connection.
@@ -21,12 +21,12 @@ Rows without a sensor and lock are flagged as not configured. The card uses the 
 | --- | --- |
 | A contact reports `on` | **Open**: alert. |
 | A lock reports `unlocked` or `jammed` | **Unlocked** or **Jammed**: alert. Jammed locks are treated as alerts, not unknown. |
-| A contact or lock is unknown or unavailable | Warning. |
+| A contact or lock is missing, unknown, unavailable, or reports an unrecognized state | Warning. |
 | A lock is `locking` or `unlocking` | Transitional; not shown as unknown. |
 | Contacts report `off` and locks report `locked` | **All clear**. |
 | No doors are configured | Prompts you to add doors; never shows all-clear. |
 
-Alerts take priority in the card summary. Open the popup to see every door needing attention, including unknown and unavailable readings.
+Alerts take priority in the card summary, which shows one issue and a count of the others. Open the popup to see every door needing attention, including unknown and unavailable readings.
 
 ## Lock all and safety
 
@@ -41,6 +41,8 @@ The card fits its content by default, and its popup scrolls for long lists. Use 
 ## Building
 
 For a local developer ZIP, run `python tools/build.py <path-to-ks-door-card>` from a checkout of the [Kiosk Satellite plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
+
+Set `KS_PLUGIN_SDK` to that SDK checkout and run `python tests/test_package.py` from this repository to validate the manifest and built package.
 
 ## License
 

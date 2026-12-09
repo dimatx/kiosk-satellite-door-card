@@ -6,7 +6,8 @@
   "let": {
     "doors": "=config.doors ?? []",
     "alert": "=filter(doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'on') || (d.lock != null && d.lock != '' && (state(d.lock) == 'unlocked' || state(d.lock) == 'jammed')))",
-    "warning": "=filter(doors, d => ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')) || (d.lock != null && d.lock != '' && (state(d.lock) == 'unknown' || state(d.lock) == 'unavailable')) || (d.contact != null && d.contact != '' && (state(d.contact) == 'unknown' || state(d.contact) == 'unavailable')))"
+    "warning": "=filter(doors, d => ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')) || (d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off') || (d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'unlocked' && state(d.lock) != 'jammed' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking'))",
+    "more": "=len(alert) > 0 ? len(alert) - 1 + len(filter(warning, d => !contains(alert, d))) : len(warning) > 0 ? len(warning) - 1 : 0"
   },
   "child": {
     "type": "row",
@@ -34,7 +35,7 @@
         "flex": 1,
         "children": [
           {"type": "text", "text": "Doors", "visible": "=config.grid_options.rows != 1", "size": "=size.state", "color": "=len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.muted : '#FFFFFF'"},
-          {"type": "text", "text": "=len(doors) == 0 ? 'Add doors in card settings' : len(alert) > 0 ? join(map(alert, d => d.contact != null && d.contact != '' && state(d.contact) == 'on' ? d.label + ' open' : state(d.lock) == 'jammed' ? d.label + ' jammed' : d.label + ' unlocked'), ', ') : len(warning) > 0 ? join(map(warning, d => (d.contact == null || d.contact == '') && (d.lock == null || d.lock == '') ? d.label + ' not configured' : d.contact != null && d.contact != '' && (state(d.contact) == 'unknown' || state(d.contact) == 'unavailable') ? d.label + ' contact ' + state(d.contact) : d.label + ' lock ' + state(d.lock)), ', ') : 'All clear'", "size": "=size.name", "weight": "semibold", "line_height": 1.1, "max_lines": "=config.grid_options.rows == 1 ? clamp(floor((size.row - 8) / (size.name * 1.1)), 1, 2) : 3", "color": "=len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.text : '#FFFFFF'"}
+          {"type": "text", "text": "=(more > 0 ? '+' + more + ' more: ' : '') + (len(doors) == 0 ? 'Add doors in card settings' : len(alert) > 0 ? join(map(slice(alert, 0, 1), d => (len(d.label) > 24 ? slice(d.label, 0, 24) + '...' : d.label) + (d.contact != null && d.contact != '' && state(d.contact) == 'on' ? ' open' : state(d.lock) == 'jammed' ? ' jammed' : ' unlocked')), '') : len(warning) > 0 ? join(map(slice(warning, 0, 1), d => (len(d.label) > 24 ? slice(d.label, 0, 24) + '...' : d.label) + ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '') ? ' not configured' : d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off' ? (state(d.contact) == 'unavailable' ? ' contact unavailable' : ' contact unknown') : (state(d.lock) == 'unavailable' ? ' lock unavailable' : ' lock unknown'))), '') : 'All clear')", "size": "=size.name", "weight": "semibold", "line_height": 1.1, "max_lines": "=config.grid_options.rows == 1 ? clamp(floor((size.row - 8) / (size.name * 1.1)), 1, 2) : 3", "color": "=len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.text : '#FFFFFF'"}
         ]
       }
     ]
