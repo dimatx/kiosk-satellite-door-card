@@ -27,6 +27,20 @@ class PackageTest(unittest.TestCase):
         expected = path.with_suffix(".zip.sha256").read_text(encoding="utf-8").split()[0]
         self.assertEqual(hashlib.sha256(data).hexdigest(), expected)
 
+    def test_summary_and_popup_use_same_mode_scope_and_lock_targets(self):
+        cards = ROOT / "assets" / "cards"
+        summary = json.loads((cards / "door.json").read_text(encoding="utf-8"))
+        popup = json.loads((cards / "door-details.json").read_text(encoding="utf-8"))
+        for key in ("mode", "doors", "actionable", "alert", "warning"):
+            self.assertEqual(summary["let"][key], popup["let"][key])
+
+        def lock_action(children):
+            return next(child["tap"] for child in children
+                        if child.get("tap", {}).get("perform_action") == "lock.lock")
+
+        self.assertEqual(lock_action(summary["child"]["children"]),
+                         lock_action(popup["child"]["children"]))
+
 
 if __name__ == "__main__":
     unittest.main()

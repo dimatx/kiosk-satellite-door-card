@@ -3,21 +3,26 @@
   "padding": [12, 16],
   "radius": "=size.radius",
   "let": {
-    "doors": "=config.doors ?? []",
-    "actionable": "=filter(doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked' && (d.contact == null || d.contact == '' || state(d.contact) != 'on'))",
-    "issues": "=filter(doors, d => ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')) || (d.contact != null && d.contact != '' && state(d.contact) != 'off') || (d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking'))"
+    "mode": "=config.mode ?? 'combined'",
+    "doors": "=filter(config.doors ?? [], d => mode == 'combined' || (mode == 'open' && d.contact != null && d.contact != '') || (mode == 'locks' && d.lock != null && d.lock != '') || ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')))",
+    "actionable": "=filter(doors, d => mode != 'open' && d.lock != null && d.lock != '' && state(d.lock) == 'unlocked' && (d.contact == null || d.contact == '' || state(d.contact) != 'on'))",
+    "alert": "=filter(doors, d => (mode != 'locks' && d.contact != null && d.contact != '' && state(d.contact) == 'on') || (mode != 'open' && d.lock != null && d.lock != '' && (state(d.lock) == 'jammed' || state(d.lock) == 'unlocked')))",
+    "warning": "=filter(doors, d => ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')) || (mode != 'locks' && d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off') || (mode != 'open' && d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'unlocked' && state(d.lock) != 'jammed' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking'))",
+    "alerts": "=alert",
+    "warnings": "=filter(warning, d => !contains(alert, d))",
+    "transitions": "=filter(doors, d => !contains(alert, d) && !contains(warning, d) && mode != 'open' && d.lock != null && d.lock != '' && (state(d.lock) == 'locking' || state(d.lock) == 'unlocking'))",
+    "clear": "=filter(doors, d => !contains(alert, d) && !contains(warning, d) && !contains(transitions, d))"
   },
   "child": {
     "type": "column",
     "align": "stretch",
     "gap": 10,
     "children": [
-      {"type": "text", "text": "Add doors in card settings", "visible": "=len(doors) == 0", "size": "=size.state", "color": "=skin.muted"},
-      {"type": "text", "text": "All clear", "visible": "=len(doors) > 0 && len(issues) == 0", "size": "=size.name", "color": "=skin.text"},
+      {"type": "text", "text": "=mode == 'open' ? 'Add door sensors in card settings' : mode == 'locks' ? 'Add locks in card settings' : 'Add doors in card settings'", "visible": "=len(doors) == 0", "size": "=size.state", "color": "=skin.muted"},
       {
         "type": "box",
         "visible": "=len(actionable) > 0",
-        "padding": [10, 12],
+        "padding": [18, 20],
         "radius": "=size.radius",
         "fill": "=skin.box",
         "tap": {
@@ -30,25 +35,45 @@
       },
       {
         "type": "repeat",
-        "items": "=slice(issues, 0, 24)",
-        "as": "door",
+        "items": "=filter([alerts, warnings, transitions, clear], g => len(g) > 0)",
+        "as": "group",
         "direction": "column",
-        "gap": 6,
+        "gap": 8,
         "template": {
-          "type": "box",
-          "padding": [6, 8],
-          "radius": "=size.radius",
-          "fill": "=((door.contact == null || door.contact == '') && (door.lock == null || door.lock == '')) ? '#624410' : door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? '#842029' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? '#842029' : door.lock != null && door.lock != '' && state(door.lock) == 'unlocked' ? '#842029' : '#624410'",
-          "tap": {"action": "=(door.contact == null || door.contact == '') && (door.lock == null || door.lock == '') ? 'none' : 'more-info'", "entity": "=door.contact != null && door.contact != '' && state(door.contact) != 'off' ? door.contact : door.lock != null && door.lock != '' ? door.lock : door.contact"},
-          "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 8,
-            "children": [
-              {"type": "icon", "icon": "=(door.contact == null || door.contact == '') && (door.lock == null || door.lock == '') ? 'mdi:alert-circle-outline' : door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? 'mdi:alert-circle' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? 'mdi:door-open' : 'mdi:lock-open-alert'", "size": 20, "color": "#FFFFFF"},
-              {"type": "text", "text": "=door.label", "size": "=size.name", "flex": 1, "max_lines": 1, "color": "#FFFFFF"},
-              {"type": "text", "text": "=(door.contact == null || door.contact == '') && (door.lock == null || door.lock == '') ? 'no entities configured' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? ('open' + (door.lock != null && door.lock != '' && state(door.lock) != 'locked' && state(door.lock) != 'unlocked' && state(door.lock) != 'jammed' && state(door.lock) != 'locking' && state(door.lock) != 'unlocking' ? (state(door.lock) == 'unavailable' ? '; lock unavailable' : '; lock unknown') : '')) : door.lock != null && door.lock != '' && (state(door.lock) == 'jammed' || state(door.lock) == 'unlocked') ? ((state(door.lock) == 'jammed' ? 'jammed' : 'unlocked') + (door.contact != null && door.contact != '' && state(door.contact) != 'off' ? (state(door.contact) == 'unavailable' ? '; contact unavailable' : '; contact unknown') : '')) : door.contact != null && door.contact != '' && state(door.contact) != 'off' ? ((state(door.contact) == 'unavailable' ? 'contact unavailable' : 'contact unknown') + (door.lock != null && door.lock != '' && state(door.lock) != 'locked' && state(door.lock) != 'locking' && state(door.lock) != 'unlocking' ? (state(door.lock) == 'unavailable' ? '; lock unavailable' : '; lock unknown') : '')) : state(door.lock) == 'unavailable' ? 'lock unavailable' : 'lock unknown'", "size": "=size.state", "max_lines": 2, "color": "#FFFFFF"}
-            ]
+          "type": "repeat",
+          "items": "=group",
+          "as": "door",
+          "direction": "column",
+          "gap": 8,
+          "template": {
+            "type": "box",
+            "padding": [12, 14],
+            "radius": "=size.radius",
+            "let": {
+              "has_contact": "=mode != 'locks' && door.contact != null && door.contact != ''",
+              "has_lock": "=mode != 'open' && door.lock != null && door.lock != ''",
+              "contact_state": "=has_contact ? state(door.contact) : null",
+              "lock_state": "=has_lock ? state(door.lock) : null",
+              "row_alert": "=contains(alert, door)",
+              "row_warning": "=contains(warning, door)",
+              "contact_text": "=contact_state == 'on' ? 'open' : contact_state == 'off' ? 'closed' : contact_state == 'unavailable' ? 'contact unavailable' : 'contact unknown'",
+              "lock_text": "=lock_state == 'locked' || lock_state == 'unlocked' || lock_state == 'locking' || lock_state == 'unlocking' || lock_state == 'jammed' ? lock_state : lock_state == 'unavailable' ? 'lock unavailable' : 'lock unknown'"
+            },
+            "fill": "=row_alert ? '#842029' : row_warning ? '#624410' : skin.box",
+            "tap": {
+              "action": "=!has_contact && !has_lock ? 'none' : 'more-info'",
+              "entity": "=has_contact && contact_state != 'off' ? door.contact : has_lock ? door.lock : door.contact"
+            },
+            "child": {
+              "type": "row",
+              "align": "center",
+              "gap": 12,
+              "children": [
+                {"type": "icon", "icon": "=row_warning && !row_alert ? 'mdi:alert-circle-outline' : has_contact && contact_state == 'on' ? 'mdi:door-open' : has_lock && lock_state == 'jammed' ? 'mdi:lock-alert-outline' : has_lock && lock_state != 'locked' ? 'mdi:lock-open-variant-outline' : has_lock ? 'mdi:lock' : 'mdi:door-closed'", "size": 24, "color": "=row_alert || row_warning ? '#FFFFFF' : skin.text"},
+                {"type": "text", "text": "=door.label", "size": "=size.name", "flex": 1, "max_lines": 1, "color": "=row_alert || row_warning ? '#FFFFFF' : skin.text"},
+                {"type": "text", "text": "=!has_contact && !has_lock ? 'no entities configured' : has_contact && has_lock ? contact_text + ' / ' + lock_text : has_contact ? contact_text : lock_text", "size": "=size.state", "max_lines": 2, "color": "=row_alert || row_warning ? '#FFFFFF' : skin.muted"}
+              ]
+            }
           }
         }
       }

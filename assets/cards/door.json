@@ -1,42 +1,81 @@
 {
   "type": "box",
-  "padding": "=config.grid_options.rows == 1 ? [4, 8, 4, 13] : [8, 10]",
+  "padding": "=(config.grid_options.columns ?? 12) <= 2 ? [4, 4] : config.grid_options.rows == 1 ? [4, 8, 4, 13] : (config.grid_options.columns ?? 12) <= 6 ? [8, 10] : [10, 16]",
   "radius": "=size.radius",
-  "fill": "=len(alert) > 0 ? '#842029' : len(doors) == 0 || len(warning) > 0 ? '#624410' : null",
+  "fill": "=len(alert) > 0 ? '#842029' : len(doors) == 0 || len(warning) > 0 ? '#624410' : green ? '#174C35' : null",
   "let": {
-    "doors": "=config.doors ?? []",
-    "alert": "=filter(doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'on') || (d.lock != null && d.lock != '' && (state(d.lock) == 'unlocked' || state(d.lock) == 'jammed')))",
-    "warning": "=filter(doors, d => ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')) || (d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off') || (d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'unlocked' && state(d.lock) != 'jammed' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking'))",
-    "more": "=len(alert) > 0 ? len(alert) - 1 + len(filter(warning, d => !contains(alert, d))) : len(warning) > 0 ? len(warning) - 1 : 0"
+    "mode": "=config.mode ?? 'combined'",
+    "columns": "=config.grid_options.columns ?? 12",
+    "compact": "=columns <= 3",
+    "tiny": "=columns <= 2",
+    "doors": "=filter(config.doors ?? [], d => mode == 'combined' || (mode == 'open' && d.contact != null && d.contact != '') || (mode == 'locks' && d.lock != null && d.lock != '') || ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')))",
+    "alert": "=filter(doors, d => (mode != 'locks' && d.contact != null && d.contact != '' && state(d.contact) == 'on') || (mode != 'open' && d.lock != null && d.lock != '' && (state(d.lock) == 'jammed' || state(d.lock) == 'unlocked')))",
+    "warning": "=filter(doors, d => ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '')) || (mode != 'locks' && d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off') || (mode != 'open' && d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'unlocked' && state(d.lock) != 'jammed' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking'))",
+    "unlocked": "=filter(doors, d => mode != 'open' && d.lock != null && d.lock != '' && (state(d.lock) == 'unlocked' || state(d.lock) == 'locking' || state(d.lock) == 'unlocking'))",
+    "actionable": "=filter(doors, d => mode != 'open' && d.lock != null && d.lock != '' && state(d.lock) == 'unlocked' && (d.contact == null || d.contact == '' || state(d.contact) != 'on'))",
+    "more": "=len(alert) > 0 ? len(alert) - 1 + len(filter(warning, d => !contains(alert, d))) + len(filter(unlocked, d => !contains(alert, d) && !contains(warning, d))) : len(warning) > 0 ? len(warning) - 1 + len(filter(unlocked, d => !contains(warning, d))) : len(unlocked) > 0 ? len(unlocked) - 1 : 0",
+    "healthy": "=len(doors) > 0 && len(alert) == 0 && len(warning) == 0 && len(filter(doors, d => mode != 'open' && d.lock != null && d.lock != '' && state(d.lock) != 'locked')) == 0",
+    "green": "=healthy && (config.healthy_background ?? 'full') == 'full'"
   },
   "child": {
     "type": "row",
-    "gap": 10,
+    "gap": "=tiny ? 4 : config.grid_options.rows == 1 ? 10 : (config.grid_options.columns ?? 12) <= 6 ? 8 : 12",
     "align": "center",
+    "justify": "=tiny ? 'center' : 'start'",
     "children": [
       {
         "type": "box",
-        "width": "=config.grid_options.rows == 1 ? 26 : 32",
-        "height": "=config.grid_options.rows == 1 ? 26 : 32",
+        "width": "=tiny ? 24 : config.grid_options.rows == 1 ? 26 : 32",
+        "height": "=tiny ? 24 : config.grid_options.rows == 1 ? 26 : 32",
         "radius": 999,
-        "fill": "=len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? '#174C35' : null",
+        "fill": "=green ? '#256843' : healthy ? '#174C35' : null",
         "child": {
-          "type": "icon",
-          "icon": "=len(alert) > 0 ? 'mdi:door-open' : len(doors) == 0 || len(warning) > 0 ? 'mdi:alert-circle-outline' : 'mdi:door-closed-lock'",
-          "size": "=config.grid_options.rows == 1 ? 16 : 18",
-          "color": "=len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? '#A5E9C2' : '#FFFFFF'"
+          "type": "stack",
+          "children": [
+            {
+              "type": "icon",
+              "icon": "=len(alert) > 0 ? (mode != 'locks' && alert[0].contact != null && alert[0].contact != '' && state(alert[0].contact) == 'on' ? 'mdi:door-open' : state(alert[0].lock) == 'jammed' ? 'mdi:lock-alert-outline' : 'mdi:lock-open-variant-outline') : len(doors) == 0 || len(warning) > 0 ? 'mdi:alert-circle-outline' : len(unlocked) > 0 ? 'mdi:lock-open-variant-outline' : mode == 'open' ? 'mdi:door-closed' : 'mdi:door-closed-lock'",
+              "size": "=config.grid_options.rows == 1 ? 16 : (config.grid_options.columns ?? 12) <= 6 ? 18 : 24",
+              "color": "=healthy ? '#A5E9C2' : len(unlocked) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.text : '#FFFFFF'"
+            }
+          ]
         }
       },
       {
+        "type": "text",
+        "visible": "=columns == 2 && (len(doors) == 0 || len(alert) > 0 || len(warning) > 0 || len(unlocked) > 0)",
+        "text": "=len(doors) == 0 ? '?' : str(more + 1)",
+        "size": "=size.state",
+        "weight": "semibold",
+        "max_lines": 1,
+        "color": "=len(doors) == 0 || len(alert) > 0 || len(warning) > 0 ? '#FFFFFF' : skin.text"
+      },
+      {
         "type": "column",
+        "visible": "=!tiny",
         "align": "start",
         "justify": "center",
-        "gap": 4,
+        "gap": "=config.grid_options.rows == 1 ? 0 : 4",
         "flex": 1,
         "children": [
-          {"type": "text", "text": "Doors", "visible": "=config.grid_options.rows != 1", "size": "=size.state", "color": "=len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.muted : '#FFFFFF'"},
-          {"type": "text", "text": "=(more > 0 ? '+' + more + ' more: ' : '') + (len(doors) == 0 ? 'Add doors in card settings' : len(alert) > 0 ? join(map(slice(alert, 0, 1), d => (len(d.label) > 24 ? slice(d.label, 0, 24) + '...' : d.label) + (d.contact != null && d.contact != '' && state(d.contact) == 'on' ? ' open' : state(d.lock) == 'jammed' ? ' jammed' : ' unlocked')), '') : len(warning) > 0 ? join(map(slice(warning, 0, 1), d => (len(d.label) > 24 ? slice(d.label, 0, 24) + '...' : d.label) + ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '') ? ' not configured' : d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off' ? (state(d.contact) == 'unavailable' ? ' contact unavailable' : ' contact unknown') : (state(d.lock) == 'unavailable' ? ' lock unavailable' : ' lock unknown'))), '') : 'All clear')", "size": "=size.name", "weight": "semibold", "line_height": 1.1, "max_lines": "=config.grid_options.rows == 1 ? clamp(floor((size.row - 8) / (size.name * 1.1)), 1, 2) : 3", "color": "=len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.text : '#FFFFFF'"}
+          {"type": "text", "text": "=mode == 'locks' ? 'Locks' : mode == 'open' ? (compact ? 'Open' : 'Open doors') : 'Doors'", "visible": "=config.grid_options.rows != 1", "size": "=size.state", "line_height": 1.1, "max_lines": 1, "color": "=green ? '#FFFFFF' : len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.muted : '#FFFFFF'"},
+          {"type": "text", "visible": "=compact", "text": "=len(doors) == 0 ? 'Add doors' : len(alert) > 0 || len(warning) > 0 || len(unlocked) > 0 ? str(more + 1) + (more == 0 ? ' issue' : ' issues') : mode == 'open' ? 'All closed' : mode == 'locks' ? 'All locked' : 'All clear'", "size": "=size.name", "weight": "semibold", "line_height": 1.1, "max_lines": 2, "color": "=green ? '#FFFFFF' : len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.text : '#FFFFFF'"},
+          {"type": "text", "visible": "=!compact", "text": "=(more > 0 ? '+' + more + ' more: ' : '') + (len(doors) == 0 ? (mode == 'open' ? 'Add door sensors in card settings' : mode == 'locks' ? 'Add locks in card settings' : 'Add doors in card settings') : len(alert) > 0 ? join(map(slice(alert, 0, 1), d => (len(d.label) > 24 ? slice(d.label, 0, 24) + '...' : d.label) + (mode != 'locks' && d.contact != null && d.contact != '' && state(d.contact) == 'on' ? ((config.show_alert_state ?? false) ? ' open' : '') : state(d.lock) == 'jammed' ? ' jammed' : ((config.show_alert_state ?? false) ? ' unlocked' : ''))), '') : len(warning) > 0 ? join(map(slice(warning, 0, 1), d => (len(d.label) > 24 ? slice(d.label, 0, 24) + '...' : d.label) + ((d.contact == null || d.contact == '') && (d.lock == null || d.lock == '') ? ' not configured' : mode != 'locks' && d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off' ? (state(d.contact) == 'unavailable' ? ' contact unavailable' : ' contact unknown') : (state(d.lock) == 'unavailable' ? ' lock unavailable' : ' lock unknown'))), '') : len(unlocked) > 0 ? join(map(slice(unlocked, 0, 1), d => (len(d.label) > 24 ? slice(d.label, 0, 24) + '...' : d.label) + ' ' + state(d.lock)), '') : mode == 'open' ? 'All closed' : mode == 'locks' ? 'All locked' : 'All clear')", "size": "=size.name", "weight": "semibold", "line_height": "=config.grid_options.rows == 1 ? 1.1 : 1.15", "max_lines": "=config.grid_options.rows == 1 ? clamp(floor((size.row - 8) / (size.name * 1.1)), 1, 2) : clamp(floor((2 * size.row + size.gap - 24 - size.state * 1.1) / (size.name * 1.15)), 1, 3)", "color": "=green ? '#FFFFFF' : len(doors) > 0 && len(alert) == 0 && len(warning) == 0 ? skin.text : '#FFFFFF'"}
         ]
+      },
+      {
+        "type": "box",
+        "visible": "=mode != 'open' && len(actionable) > 0 && (config.grid_options.columns ?? 12) >= 9 && config.grid_options.rows != 1",
+        "padding": [10, 12],
+        "radius": "=size.radius",
+        "fill": "=skin.box",
+        "tap": {
+          "action": "perform-action",
+          "perform_action": "lock.lock",
+          "target": {"entity_id": "=map(actionable, d => d.lock)"},
+          "confirmation": {"text": "='Lock ' + len(actionable) + (len(actionable) == 1 ? ' door?' : ' doors?')"}
+        },
+        "child": {"type": "text", "text": "Lock all", "size": "=size.state", "weight": "semibold", "color": "=skin.text"}
       }
     ]
   }

@@ -1,0 +1,61 @@
+name: Release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate stable release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$GITHUB_REF_NAME" --json isDraft,isPrerelease \
+            --jq '(.isDraft or .isPrerelease) | not' | grep -qx true
+      - name: Check out the Kiosk Satellite SDK
+        uses: actions/checkout@v4
+        with:
+          repository: jxlarrea/kiosk-satellite-plugins
+          ref: 7cba873fcb942b5c8b6c6095280cab9e852d72b4
+          path: .ks-sdk
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+      - name: Install Android build tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build and test preview package
+        env:
+          KS_PLUGIN_SDK: ${{ github.workspace }}/.ks-sdk
+        run: |
+          python3 .ks-sdk/tools/build.py . --android-platform 35
+          python3 tests/test_package.py
+      - name: Build and verify release package
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          python3 .ks-sdk/tools/build.py . --android-platform 35 --version "$version"
+          cd dist
+          package="ks-door-card-$version.zip"
+          sha256sum --check "$package.sha256"
+          unzip -t "$package"
+          unzip -p "$package" kiosk-satellite-plugin.json | cmp - kiosk-satellite-plugin.json
+      - name: Attach plugin assets to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          package="dist/ks-door-card-${GITHUB_REF_NAME#v}.zip"
+          gh release upload "$GITHUB_REF_NAME" \
+            "$package" "$package.sha256" dist/kiosk-satellite-plugin.json --clobber
