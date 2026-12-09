@@ -4,7 +4,7 @@
   <img src="docs/door-readme-hero.png" width="800" alt="Door cards showing all doors closed, an unlocked garage, and an unknown patio contact.">
 </p>
 
-A native dashboard card for **Kiosk Satellite 2026.12.10 or newer**. See open doors, unlocked locks, or both at a glance. Tap for details and lock eligible doors with confirmation. No Home Assistant group, template helper, or manually added popup is required.
+A native dashboard card for **Kiosk Satellite 2026.12.10 or newer**. See open doors, unlocked locks, or both at a glance. Tap for details and lock eligible doors with confirmation.
 
 ## Install and set up
 
