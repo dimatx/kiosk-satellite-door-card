@@ -1,36 +1,44 @@
 # Door card for Kiosk Satellite
 
-A native dashboard card for Home Assistant door contacts and locks. It is template-only: no Java plugin code or commands are used.
+A template-only dashboard card for **Kiosk Satellite 2026.12.10 or newer**. Pair door contacts with locks, see which doors need attention, and lock eligible doors from the card's own popup. No Java code, plugin commands, or manually added popup is required.
 
-Requires Kiosk Satellite **2026.12.10 or newer**.
+## Install and set up
 
-## What it shows
+[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/ks-door-card)
 
-Configure up to 24 named doors, each with a `binary_sensor`, a `lock`, or both. The card uses the kiosk's existing Home Assistant connection.
+1. Install using the button above, or paste `https://github.com/dimatx/ks-door-card` into **Settings → Plugin Manager → Add plugin**. Enable **Door card** on each kiosk that will show it.
+2. In the native dashboard editor, choose **Add card → Door**.
+3. In the card settings, add up to **24 doors**. Give each a name and select its open/close sensor, lock, or both. Each card keeps its own door list with the dashboard.
+4. Tap the card to open its **Doors** popup. It lists doors needing attention and scrolls when needed.
 
-| State | Summary |
+Rows without a sensor and lock are flagged as not configured. The card uses the kiosk's existing Home Assistant connection.
+
+## What the card shows
+
+| Door or entity state | Card |
 | --- | --- |
-| Any door is open | Alert; open doors are listed. |
-| Any lock is unlocked or jammed | Alert. |
-| A contact or lock reading is unknown or unavailable | Warning. |
-| Locking and unlocking are transitional states | Neither unknown nor an alert. |
-| All configured readings are healthy | Green, **All clear**. |
+| A contact reports `on` | **Open**: alert. |
+| A lock reports `unlocked` or `jammed` | **Unlocked** or **Jammed**: alert. Jammed locks are treated as alerts, not unknown. |
+| A contact or lock is unknown or unavailable | Warning. |
+| A lock is `locking` or `unlocking` | Transitional; not shown as unknown. |
+| Contacts report `off` and locks report `locked` | **All clear**. |
+| No doors are configured | Prompts you to add doors; never shows all-clear. |
 
-Jammed locks are alerts. The popup lists each door needing attention and can scroll when its content is taller than the screen.
-
-## Preview setup
-
-Requires a configured Home Assistant connection and permission to install plugins.
-
-1. Download the preview ZIP from [Releases](https://github.com/dimatx/ks-door-card/releases) and install it from ZIP in **Settings > Plugin Manager**. Enable **Door card**.
-2. In the native dashboard editor, add a **Door** card.
-3. Open the card settings and add each door's name, contact sensor, and lock. Each card keeps its own rows, synchronized with the dashboard.
-
-Tapping the card opens its built-in Doors popup. No separate Popup card or `#doors` link is needed.
+Alerts take priority in the card summary. Open the popup to see every door needing attention, including unknown and unavailable readings.
 
 ## Lock all and safety
 
-**Lock all** asks for confirmation in the popup. It sends `lock.lock` to every lock currently reporting `unlocked`, including an unlocked lock whose door is open. Unknown, unavailable, jammed, and transitional locks are not targeted.
+**Lock all** appears when at least one lock reports `unlocked` and its configured contact does not report open. Tapping it asks for confirmation before sending `lock.lock`. Jammed, unknown, unavailable, and transitional locks are not targeted.
+
+An unlocked lock is excluded when its contact reports open. If a door has no contact configured, or the contact is unknown or unavailable, the card cannot confirm whether that door is open; verify its state before locking. Home Assistant reporting a successful service call does not prove a lock physically moved.
+
+## Layout
+
+The card fits its content by default, and its popup scrolls for long lists. Use the dashboard's **Size** settings to adjust the card's columns or choose a fixed height.
+
+## Building
+
+For a local developer ZIP, run `python tools/build.py <path-to-ks-door-card>` from a checkout of the [Kiosk Satellite plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
 
 ## License
 
