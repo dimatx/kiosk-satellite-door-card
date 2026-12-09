@@ -62,6 +62,13 @@ For repository installs, publish a stable release tagged `vX.Y.Z`. The **Release
 
 For help or bug reports, use [GitHub Issues](https://github.com/dimatx/kiosk-satellite-door-card/issues).
 
+## More Kiosk Satellite plugins
+
+- [Navigation bar](https://github.com/dimatx/kiosk-satellite-navbar) — navigation for pages, menus and camera views.
+- [Action bar](https://github.com/dimatx/kiosk-satellite-action-bar) — controls for lights, shades, locks and more.
+- [Live notifications](https://github.com/dimatx/kiosk-satellite-live-notifications) — rotating entity updates on dashboards and screensavers.
+- [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
