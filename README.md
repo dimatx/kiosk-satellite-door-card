@@ -14,6 +14,8 @@ See your doors and locks at a glance on your **Kiosk Satellite** dashboard. Tap 
 
 Use the button above, or add `https://github.com/dimatx/kiosk-satellite-door-card` under **Settings → Plugin Manager → Add plugin**. Enable **Door card** on each kiosk that will show it.
 
+The card uses your kiosk's Home Assistant connection for state and lock commands; it sends no data elsewhere.
+
 ## Set up your card
 
 1. In the dashboard editor, choose **Add card → Door**.
