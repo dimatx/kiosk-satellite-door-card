@@ -6,7 +6,7 @@
     "open": "=filter(config.doors, d => d.contact != null && d.contact != '' && state(d.contact) == 'on')",
     "unlocked": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
     "jammed": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'jammed')",
-    "actionable": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
+    "actionable": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked' && (d.contact == null || d.contact == '' || state(d.contact) != 'on'))",
     "issues": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'on') || (d.lock != null && d.lock != '' && (state(d.lock) == 'unlocked' || state(d.lock) == 'jammed')))",
     "unknown": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off' && state(d.contact) != 'unavailable') || (d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'unlocked' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking' && state(d.lock) != 'jammed' && state(d.lock) != 'unavailable'))",
     "unavailable": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'unavailable') || (d.lock != null && d.lock != '' && state(d.lock) == 'unavailable'))"
