@@ -43,6 +43,7 @@ jobs:
         run: |
           python3 .ks-sdk/tools/build.py . --android-platform 35
           python3 tests/test_package.py
+          node --test tests/test_appearance.js
       - name: Build and verify release package
         run: |
           version="${GITHUB_REF_NAME#v}"

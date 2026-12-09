@@ -6,7 +6,7 @@
 
 See your doors and locks at a glance on your **Kiosk Satellite** dashboard. Tap the card for details or lock eligible doors with confirmation.
 
-**Requires Kiosk Satellite 2026.12.10 or newer.** The red icon-only option and updated setting labels described below are on `main` and not yet in a stable release.
+**Requires Kiosk Satellite 2026.12.10 or newer.**
 
 ## Install
 
