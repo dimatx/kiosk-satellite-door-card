@@ -3,19 +3,15 @@
   "padding": [12, 16],
   "radius": "=size.radius",
   "let": {
-    "open": "=filter(config.doors, d => d.contact != null && d.contact != '' && state(d.contact) == 'on')",
-    "unlocked": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
-    "jammed": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'jammed')",
-    "actionable": "=filter(config.doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked')",
-    "issues": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'on') || (d.lock != null && d.lock != '' && (state(d.lock) == 'unlocked' || state(d.lock) == 'jammed')))",
-    "unknown": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) != 'on' && state(d.contact) != 'off' && state(d.contact) != 'unavailable') || (d.lock != null && d.lock != '' && state(d.lock) != 'locked' && state(d.lock) != 'unlocked' && state(d.lock) != 'locking' && state(d.lock) != 'unlocking' && state(d.lock) != 'jammed' && state(d.lock) != 'unavailable'))",
-    "unavailable": "=filter(config.doors, d => (d.contact != null && d.contact != '' && state(d.contact) == 'unavailable') || (d.lock != null && d.lock != '' && state(d.lock) == 'unavailable'))"
+    "doors": "=config.doors ?? []",
+    "actionable": "=filter(doors, d => d.lock != null && d.lock != '' && state(d.lock) == 'unlocked' && (d.contact == null || d.contact == '' || state(d.contact) != 'on'))"
   },
   "child": {
     "type": "column",
     "align": "stretch",
     "gap": 10,
     "children": [
+      {"type": "text", "text": "Add doors in card settings", "visible": "=len(doors) == 0", "size": "=size.state", "color": "=skin.muted"},
       {
         "type": "box",
         "visible": "=len(actionable) > 0",
@@ -32,7 +28,7 @@
       },
       {
         "type": "repeat",
-        "items": "=slice(config.doors, 0, 24)",
+        "items": "=slice(doors, 0, 24)",
         "as": "door",
         "direction": "column",
         "gap": 6,
@@ -40,17 +36,17 @@
           "type": "box",
           "padding": [6, 8],
           "radius": "=size.radius",
-          "visible": "=((door.contact != null && door.contact != '' && (state(door.contact) == 'on' || state(door.contact) == 'unknown' || state(door.contact) == 'unavailable')) || (door.lock != null && door.lock != '' && (state(door.lock) == 'unlocked' || state(door.lock) == 'jammed' || state(door.lock) == 'unknown' || state(door.lock) == 'unavailable')))",
-          "fill": "=door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? '#842029' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? '#842029' : door.lock != null && door.lock != '' && state(door.lock) == 'unlocked' ? '#842029' : '#624410'",
-          "tap": {"action": "more-info", "entity": "=door.lock != null && door.lock != '' ? door.lock : door.contact"},
+          "visible": "=((door.contact == null || door.contact == '') && (door.lock == null || door.lock == '')) || (door.contact != null && door.contact != '' && (state(door.contact) == 'on' || state(door.contact) == 'unknown' || state(door.contact) == 'unavailable')) || (door.lock != null && door.lock != '' && (state(door.lock) == 'unlocked' || state(door.lock) == 'jammed' || state(door.lock) == 'unknown' || state(door.lock) == 'unavailable'))",
+          "fill": "=((door.contact == null || door.contact == '') && (door.lock == null || door.lock == '')) ? '#624410' : door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? '#842029' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? '#842029' : door.lock != null && door.lock != '' && state(door.lock) == 'unlocked' ? '#842029' : '#624410'",
+          "tap": {"action": "=(door.contact == null || door.contact == '') && (door.lock == null || door.lock == '') ? 'none' : 'more-info'", "entity": "=door.contact != null && door.contact != '' && (state(door.contact) == 'on' || state(door.contact) == 'unknown' || state(door.contact) == 'unavailable') ? door.contact : door.lock != null && door.lock != '' ? door.lock : door.contact"},
           "child": {
             "type": "row",
             "align": "center",
             "gap": 8,
             "children": [
-              {"type": "icon", "icon": "=door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? 'mdi:alert-circle' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? 'mdi:door-open' : 'mdi:lock-open-alert'", "size": 20, "color": "#FFFFFF"},
+              {"type": "icon", "icon": "=(door.contact == null || door.contact == '') && (door.lock == null || door.lock == '') ? 'mdi:alert-circle-outline' : door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? 'mdi:alert-circle' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? 'mdi:door-open' : 'mdi:lock-open-alert'", "size": 20, "color": "#FFFFFF"},
               {"type": "text", "text": "=door.label", "size": "=size.name", "flex": 1, "max_lines": 1, "color": "#FFFFFF"},
-              {"type": "text", "text": "=door.contact != null && door.contact != '' && state(door.contact) == 'on' ? 'open' : door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? 'jammed' : door.lock != null && door.lock != '' && state(door.lock) == 'unlocked' ? 'unlocked' : door.contact != null && door.contact != '' && state(door.contact) == 'unknown' ? 'contact unknown' : door.contact != null && door.contact != '' && state(door.contact) == 'unavailable' ? 'contact unavailable' : door.lock != null && door.lock != '' && state(door.lock) == 'unknown' ? 'lock unknown' : 'lock unavailable'", "size": "=size.state", "max_lines": 2, "color": "#FFFFFF"}
+              {"type": "text", "text": "=(door.contact == null || door.contact == '') && (door.lock == null || door.lock == '') ? 'no entities configured' : door.contact != null && door.contact != '' && state(door.contact) == 'on' ? 'open' : door.lock != null && door.lock != '' && state(door.lock) == 'jammed' ? 'jammed' : door.lock != null && door.lock != '' && state(door.lock) == 'unlocked' ? 'unlocked' : door.contact != null && door.contact != '' && state(door.contact) == 'unknown' ? 'contact unknown' : door.contact != null && door.contact != '' && state(door.contact) == 'unavailable' ? 'contact unavailable' : door.lock != null && door.lock != '' && state(door.lock) == 'unknown' ? 'lock unknown' : 'lock unavailable'", "size": "=size.state", "max_lines": 2, "color": "#FFFFFF"}
             ]
           }
         }
