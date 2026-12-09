@@ -3,58 +3,38 @@
   "apiVersion": 1,
   "id": "ks-door-card",
   "name": "Door card",
-  "version": "0.1.0-preview.1",
-  "minAndroidSdk": 24,
-  "minAppVersion": "2026.12.8",
-  "entryClass": "me.dimatx.ksdoor.DoorPlugin",
-  "description": "A native dashboard summary for door contacts and locks.",
+  "version": "0.2.0-preview.1",
+  "minAppVersion": "2026.12.10",
+  "description": "A native dashboard summary for paired door contacts and locks.",
   "author": "dimatx",
   "license": "MIT",
-  "capabilities": ["dashboard.card", "host.read", "ha"],
-  "settings": [
-    {
-      "key": "doors",
-      "type": "list",
-      "title": "Doors",
-      "default": [],
-      "maxItems": 24,
-      "addTitle": "Add door",
-      "row": {"title": "label", "subtitle": ["contact", "lock"]},
-      "fields": [
-        {"key": "label", "type": "string", "title": "Name", "required": true},
-        {"key": "contact", "type": "entity", "title": "Open/close sensor"},
-        {"key": "lock", "type": "entity", "title": "Lock"}
-      ]
-    }
-  ],
-  "commands": [
-    {"id": "lockAll", "title": "Request to lock all doors"},
-    {"id": "confirmLockAll", "title": "Confirm locking all doors"},
-    {"id": "cancelLockAll", "title": "Cancel locking all doors"},
-    {"id": "nextDoorPage", "title": "Next door issues"},
-    {"id": "previousDoorPage", "title": "Previous door issues"}
-  ],
+  "capabilities": ["dashboard.card"],
   "dashboard": {
     "cards": [
       {
         "key": "door",
         "name": "Door",
-        "description": "Shows open doors, unlocked locks, and incomplete readings.",
+        "description": "Shows open doors, lock alerts, and incomplete readings.",
         "icon": "mdi:door",
         "group": "information",
         "template": "cards/door.json",
-        "size": {"columns": 12, "rows": 2},
-        "settings": []
-      },
-      {
-        "key": "door-details",
-        "name": "Door details",
-        "description": "Door status and Lock all for a native popup.",
-        "icon": "mdi:door",
-        "group": "information",
-        "template": "cards/door-details.json",
-        "size": {"columns": 12, "rows": 6},
-        "settings": []
+        "size": {"columns": 12, "rows": "auto"},
+        "popup": {"template": "cards/door-details.json", "name": "Doors", "icon": "mdi:door"},
+        "settings": [
+          {
+            "key": "doors",
+            "type": "list",
+            "name": "Doors",
+            "addTitle": "Add door",
+            "maxItems": 24,
+            "row": {"title": "label", "subtitle": ["contact", "lock"]},
+            "fields": [
+              {"key": "label", "type": "string", "title": "Name", "required": true},
+              {"key": "contact", "type": "entity", "title": "Open/close sensor", "domains": ["binary_sensor"]},
+              {"key": "lock", "type": "entity", "title": "Lock", "domains": ["lock"]}
+            ]
+          }
+        ]
       }
     ]
   }
