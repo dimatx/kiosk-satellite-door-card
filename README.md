@@ -23,6 +23,8 @@ The card uses your kiosk's Home Assistant connection for state and lock commands
 3. Add up to **24 doors**. Give each a name and select its open/close sensor, lock, or both. Each card has its own list.
 4. Choose whether all-clear and alert states color the entire card or only the icon. Full-card color is the default.
 
+Set **Card title** to name a card for its contents, such as **Windows** or **Gates**. Leave it blank to use the selected mode's name. The popup header remains **Details**.
+
 **Doors** shows contact sensors; **Locks** shows locks; **Doors and locks** shows both together. Rows with neither a sensor nor a lock are marked as not configured.
 
 ## At a glance
@@ -46,7 +48,7 @@ Locks are excluded when their contact reports open; jammed, unknown, unavailable
 
 ## Layout
 
-The card fits its content by default. Use **Size** in the dashboard editor to adjust its width or height. At one column it shows an icon; at two it adds an issue count; at three it shows a compact status. Wider cards show the first affected door. The popup scrolls for long lists.
+The card fits its content by default. Use **Size** in the dashboard editor to adjust its width or height. At one column it shows an icon; at two it adds an issue count; at three it shows a compact status. Wider cards show the first affected door. The title is hidden on one-row cards and at one or two columns. The popup scrolls for long lists.
 
 ## Building and releasing
 

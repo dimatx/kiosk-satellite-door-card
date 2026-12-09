@@ -35,6 +35,19 @@ test("existing cards retain their full-card defaults", () => {
   assert.equal(appearance({ alert: [{}] }).card, "#842029");
 });
 
+test("card title defaults to the mode and accepts a custom name", () => {
+  const setting = settings.find((item) => item.key === "title");
+  assert.equal(setting.type, "text");
+  assert.equal(setting.default, "");
+  const expression = summary.child.children[2].children[0].text.slice(1);
+  const title = Function("config", "mode", `return (${expression});`);
+  assert.equal(title({}, "open"), "Doors");
+  assert.equal(title({ title: "" }, "locks"), "Locks");
+  assert.equal(title({}, "combined"), "Doors and locks");
+  assert.equal(title({ title: "Windows" }, "open"), "Windows");
+  assert.equal(title({ title: "Gates" }, "combined"), "Gates");
+});
+
 test("icon-only alert uses neutral text even with a concurrent warning", () => {
   const result = appearance({
     config: { alert_background: "icon" }, alert: [{}], warning: [{}],
