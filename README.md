@@ -35,7 +35,7 @@ Rows without a sensor and lock are flagged as not configured. The card reads sta
 
 Alerts take priority in the card summary, which shows one issue and a count of the others. Tap the card to see all relevant configured doors and locks: alerts and incomplete readings appear first, followed by transitional and healthy states. A door configured with both a contact and a lock appears once, with both states in the combined view. Tap a row to open its Home Assistant details.
 
-The summary omits **open** and **unlocked** by default to save space. Enable **Show open/unlocked on card** to include them. The popup always shows the states; warnings, jammed locks and transitions remain explicit on the card.
+The summary omits **open** and **unlocked** to save space. The popup shows the states; warnings, jammed locks and transitions remain explicit on the card.
 
 If several doors share an alarm-zone sensor, select that sensor for each door. Its state will appear on each row and count as an alert for each mapped door. An open zone means at least one door is open; it does not identify which one.
 

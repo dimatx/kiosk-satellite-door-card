@@ -45,12 +45,6 @@
             ]
           },
           {
-            "key": "show_alert_state",
-            "type": "switch",
-            "name": "Show open/unlocked on card",
-            "default": false
-          },
-          {
             "key": "doors",
             "type": "list",
             "name": "Doors",

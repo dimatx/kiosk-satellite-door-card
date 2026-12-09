@@ -46,6 +46,13 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(lock_action(summary["child"]["children"]),
                          lock_action(popup["child"]["children"]))
 
+    def test_removed_alert_suffix_setting_cannot_change_summary(self):
+        manifest = json.loads((ROOT / "kiosk-satellite-plugin.json").read_text(encoding="utf-8"))
+        settings = manifest["dashboard"]["cards"][0]["settings"]
+        self.assertNotIn("show_alert_state", [setting["key"] for setting in settings])
+        summary = (ROOT / "assets" / "cards" / "door.json").read_text(encoding="utf-8")
+        self.assertNotIn("show_alert_state", summary)
+
 
 if __name__ == "__main__":
     unittest.main()
