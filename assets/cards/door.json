@@ -1,0 +1,38 @@
+{
+  "type": "box",
+  "padding": "=config.grid_options.rows == 1 ? [4, 8, 4, 13] : [8, 10]",
+  "radius": "=size.radius",
+  "fill": "=data.doors.severity == 'alert' ? '#842029' : data.doors.severity == 'ok' ? null : '#624410'",
+  "tap": {"action": "navigate", "navigation_path": "#doors"},
+  "child": {
+    "type": "row",
+    "gap": 10,
+    "align": "center",
+    "children": [
+      {
+        "type": "box",
+        "width": "=config.grid_options.rows == 1 ? 26 : 32",
+        "height": "=config.grid_options.rows == 1 ? 26 : 32",
+        "radius": 999,
+        "fill": "=data.doors.severity == 'ok' ? '#174C35' : null",
+        "child": {
+          "type": "icon",
+          "icon": "=data.doors.severity == 'alert' ? 'mdi:door-open' : data.doors.severity == 'ok' ? 'mdi:door-closed-lock' : 'mdi:alert-circle-outline'",
+          "size": "=config.grid_options.rows == 1 ? 16 : 18",
+          "color": "=data.doors.severity == 'ok' ? '#A5E9C2' : '#FFFFFF'"
+        }
+      },
+      {
+        "type": "column",
+        "align": "start",
+        "justify": "center",
+        "gap": 4,
+        "flex": 1,
+        "children": [
+          {"type": "text", "text": "Door", "visible": "=config.grid_options.rows != 1", "size": "=size.state", "color": "=data.doors.severity == 'ok' ? skin.muted : '#FFFFFF'"},
+          {"type": "text", "text": "=data.doors.summary ?? 'Connecting to Door card'", "size": "=size.name", "weight": "semibold", "line_height": 1.1, "max_lines": "=config.grid_options.rows == 1 ? clamp(floor((size.row - 8) / (size.name * 1.1)), 1, 2) : 3", "color": "=data.doors.severity == 'ok' ? skin.text : '#FFFFFF'"}
+        ]
+      }
+    ]
+  }
+}
