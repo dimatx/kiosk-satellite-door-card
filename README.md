@@ -36,7 +36,7 @@ Set **Card title** to name a card for its contents, such as **Windows** or **Gat
 | A reading is missing, unknown, unavailable, or unrecognized | Amber warning. |
 | A lock is locking or unlocking | Transitional status, rather than all-clear. |
 
-Alerts take priority over warnings. The summary names the first issue and counts any others—for example, **Garage interior and 1 more**. Tap the card to see the relevant doors, with alerts and warnings first, then tap a row for its Home Assistant details. In combined mode, the popup shows each door's configured contact and lock together.
+Alerts take priority over warnings. On Kiosk Satellite 2026.12.11 or newer, the summary shows as many issue names as fit, followed by a count such as **Garage, Patio +2**. On 2026.12.10, the full list is shown and may be truncated with an ellipsis. Compact cards continue to show an issue count. Tap the card to see the relevant doors, with alerts and warnings first, then tap a row for its Home Assistant details. In combined mode, the popup shows each door's configured contact and lock together.
 
 If several doors share an alarm-zone sensor, select it for each door. An open zone appears on each mapped row; it does not identify which door is open.
 

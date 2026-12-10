@@ -77,22 +77,42 @@ function summaryText({ mode = "locks", doors, alert = [], warning = [], unlocked
     slice: (value, start, end) => value.slice(start, end),
     map: (values, fn) => values.map(fn),
     join: (values, separator) => values.join(separator),
+    str: String,
     state: (entity) => states[entity],
   };
   const evaluate = (expression) => Function(...Object.keys(vars), `return (${expression.slice(1)});`)(
     ...Object.values(vars)
   );
-  vars.more = evaluate(summary.let.more);
-  return evaluate(summary.child.children[2].children[2].text);
+  for (const key of ["more", "alert_names", "warning_names", "transition_names", "issue_names"]) {
+    vars[key] = evaluate(summary.let[key]);
+  }
+  const block = summary.child.children[2].children[2];
+  return { items: evaluate(block.items), text: evaluate(block.text) };
 }
 
-test("summary names the first issue before its additional count", () => {
+test("fit-aware summary orders and deduplicates alerts, warnings and transitions", () => {
   const garage = { label: "Garage interior", lock: "garage" };
   const front = { label: "Front", lock: "front" };
-  assert.equal(summaryText({ doors: [garage, front], alert: [garage, front], states: { garage: "unlocked" } }),
-    "Garage interior and 1 more");
-  assert.equal(summaryText({ doors: [garage], alert: [garage], states: { garage: "jammed" } }),
-    "Garage interior jammed");
-  assert.equal(summaryText({ doors: [garage, front], warning: [garage, front], states: { garage: "unavailable" } }),
-    "Garage interior lock unavailable and 1 more");
+  const side = { label: "Side", lock: "side" };
+  const result = summaryText({
+    doors: [side, front, garage], alert: [garage], warning: [garage, front],
+    unlocked: [garage, side], states: { garage: "jammed", front: "unavailable", side: "locking" },
+  });
+  assert.deepEqual(result.items, ["Garage interior jammed", "Front lock unavailable", "Side locking"]);
+  assert.equal(result.text, result.items.join(", "));
+  assert.deepEqual(summaryText({ doors: [front], states: { front: "locked" } }),
+    { items: [], text: "All locked" });
+});
+
+test("fit-aware summary keeps full names and all 24 configured issues", () => {
+  const doors = Array.from({ length: 24 }, (_, i) => ({ label: `Long door name ${i} beyond twenty-four characters`, lock: `lock${i}` }));
+  const result = summaryText({ doors, alert: doors });
+  assert.equal(result.items.length, 24);
+  assert.equal(result.items[0], doors[0].label);
+  assert.equal(result.items[23], doors[23].label);
+});
+
+test("oversized imported configurations retain the total issue count", () => {
+  const doors = Array.from({ length: 25 }, (_, i) => ({ label: `Door ${i}`, lock: `lock${i}` }));
+  assert.deepEqual(summaryText({ doors, alert: doors }), { items: [], text: "Door 0 and 24 more" });
 });
