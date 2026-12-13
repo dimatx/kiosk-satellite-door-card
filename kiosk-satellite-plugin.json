@@ -4,7 +4,7 @@
   "id": "ks-door-card",
   "name": "Door card",
   "icon": "icon.png",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.10",
   "description": "A native dashboard summary for paired door contacts and locks.",
@@ -21,7 +21,7 @@
         "group": "information",
         "template": "cards/door.json",
         "size": {"columns": 12, "rows": "auto"},
-        "popup": {"template": "cards/door-details.json", "name": "Details", "icon": "mdi:door"},
+        "popup": {"template": "cards/door-details.json", "name": "Door", "icon": "mdi:door"},
         "settings": [
           {
             "key": "mode",
