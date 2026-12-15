@@ -4,10 +4,10 @@
   "id": "ks-door-card",
   "name": "Door card",
   "icon": "icon.png",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.10",
-  "description": "A native dashboard summary for paired door contacts and locks.",
+  "description": "Door and lock status at a glance.",
   "author": "dimatx",
   "license": "MIT",
   "capabilities": ["dashboard.card"],
@@ -16,7 +16,7 @@
       {
         "key": "door",
         "name": "Door",
-        "description": "Shows open doors, lock alerts, and incomplete readings.",
+        "description": "Open doors, lock alerts and missing readings.",
         "icon": "mdi:door",
         "group": "information",
         "template": "cards/door.json",
@@ -43,7 +43,7 @@
           {
             "key": "healthy_background",
             "type": "select",
-            "name": "All closed / locked",
+            "name": "All closed / locked color",
             "default": "full",
             "options": [
               {"value": "full", "label": "Entire card green"},
@@ -53,7 +53,7 @@
           {
             "key": "alert_background",
             "type": "select",
-            "name": "Open / unlocked / jammed",
+            "name": "Alert color",
             "default": "full",
             "options": [
               {"value": "full", "label": "Entire card red"},

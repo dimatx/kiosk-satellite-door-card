@@ -1,73 +1,68 @@
 # Door card for Kiosk Satellite
 
 <p align="center">
-  <img src="docs/door-readme-hero.png" width="800" alt="Door cards showing all doors closed, an unlocked garage, and an unknown patio contact.">
+  <img src="docs/door-readme-hero.png" width="800" alt="Door cards: all doors closed, an unlocked garage, an unknown patio contact.">
 </p>
 
-See your doors and locks at a glance on your **Kiosk Satellite** dashboard. Tap the card for details or lock eligible doors with confirmation.
-
-**Requires Kiosk Satellite 2026.12.10 or newer.**
+Door and lock status at a glance, with tap-through details and confirmed **Lock all**. **Requires Kiosk Satellite 2026.12.10 or newer.**
 
 ## Install
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/kiosk-satellite-door-card)
 
-Use the button above, or add `https://github.com/dimatx/kiosk-satellite-door-card` under **Settings → Plugin Manager → Add plugin**. Enable **Door card** on each kiosk that will show it.
+Or add `https://github.com/dimatx/kiosk-satellite-door-card` under **Settings → Plugin Manager → Add plugin**. Enable **Door card** on each kiosk.
 
-The card uses your kiosk's Home Assistant connection for state and lock commands; it sends no data elsewhere.
-
-## Set up your card
+## Set up
 
 1. In the dashboard editor, choose **Add card → Door**.
-2. Under **Show**, choose **Doors**, **Locks**, or **Doors and locks**. Add separate cards if you prefer to see doors and locks side by side.
-3. Add up to **24 doors**. Give each a name and select its open/close sensor, lock, or both. Each card has its own list.
-4. Choose whether all-clear and alert states color the entire card or only the icon. Full-card color is the default.
+2. Set **Show** to **Doors**, **Locks** or **Doors and locks**.
+3. Add up to 24 doors: a name plus an open/close sensor, a lock, or both.
+4. Choose whether green and red states color the whole card or only the icon.
 
-Set **Card title** to name a card for its contents, such as **Windows** or **Gates**. Leave it blank to use the selected mode's name. The popup header is **Door**.
+**Card title** is optional; blank uses the mode name. The popup header is **Door**.
 
-**Doors** shows contact sensors; **Locks** shows locks; **Doors and locks** shows both together. Rows with neither a sensor nor a lock are marked as not configured.
-
-## At a glance
+## What it shows
 
 | State | Appearance |
 | --- | --- |
-| All monitored doors are closed and locks are locked | Green: **All closed**, **All locked**, or **All clear**. |
-| A monitored door is open or a lock is unlocked or jammed | Red alert. |
-| A reading is missing, unknown, unavailable, or unrecognized | Amber warning. |
-| A lock is locking or unlocking | Transitional status, rather than all-clear. |
+| All closed and locked | Green: **All closed**, **All locked** or **All clear** |
+| Door open, or lock unlocked or jammed | Red alert |
+| Reading missing, unknown or unavailable | Amber warning |
+| Lock locking or unlocking | Transitional status |
 
-Alerts take priority over warnings. On Kiosk Satellite 2026.12.11 or newer, the summary shows as many issue names as fit, followed by a count such as **Garage, Patio +2**. On 2026.12.10, the full list is shown and may be truncated with an ellipsis. Compact cards continue to show an issue count. Tap the card to see the relevant doors, with alerts and warnings first, then tap a row for its Home Assistant details. In combined mode, the popup shows each door's configured contact and lock together.
+Alerts outrank warnings. The summary lists as many issue names as fit, then a count such as **Garage, Patio +2** (2026.12.11+; 2026.12.10 shows the full list, ellipsized). Tap the card for the affected doors, alerts first; tap a row for Home Assistant details. Rows with no sensor or lock show as not configured.
 
-If several doors share an alarm-zone sensor, select it for each door. An open zone appears on each mapped row; it does not identify which door is open.
-
-## Lock all
-
-In **Locks** and **Doors and locks** modes, **Lock all** appears in the popup when a lock is eligible. On wide, multi-row cards it also appears on the card. Confirming sends `lock.lock` to eligible unlocked locks.
-
-Locks are excluded when their contact reports open; jammed, unknown, unavailable, and transitional locks are also excluded. A missing, unknown, or unavailable contact does not confirm a door is closed, so verify it before locking. When doors share a sensor, an open zone excludes every mapped lock. A successful Home Assistant service call does not prove a lock physically moved.
+**Lock all** appears in the popup, and on wide cards, when a lock is eligible. See [Lock all](docs/lock-all.md).
 
 ## Layout
 
-The card fits its content by default. Use **Size** in the dashboard editor to adjust its width or height. At one column it shows an icon; at two it adds an issue count; at three it shows a compact status. Wider cards show the first affected door. The title is hidden on one-row cards and at one or two columns. The popup scrolls for long lists.
+| Card width | Shows |
+| --- | --- |
+| 1 column | Icon |
+| 2 columns | Icon and issue count |
+| 3 columns | Compact status |
+| Wider | First affected door |
 
-## Building and releasing
+The title is hidden on one-row cards and at one or two columns. Use **Size** in the editor to adjust.
 
-For a local developer ZIP, run `python tools/build.py <path-to-kiosk-satellite-door-card>` from a checkout of the [Kiosk Satellite plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
+## Privacy
 
-Set `KS_PLUGIN_SDK` to that SDK checkout and run `python tests/test_package.py` from this repository to validate the manifest and built package.
+Uses your kiosk's Home Assistant connection for state and lock commands. Sends no data elsewhere.
 
-Run `node --test tests/test_appearance.js` to check the summary's appearance and wording.
+## Development
 
-For repository installs, publish a stable release tagged `vX.Y.Z`. The **Release** workflow builds the tagged source and attaches the manifest, ZIP and SHA-256 checksum. Once it succeeds, run the SDK's [Community Plugins check](https://github.com/jxlarrea/kiosk-satellite-plugins#submit-your-plugin) before submitting to the directory.
-
-For help or bug reports, use [GitHub Issues](https://github.com/dimatx/kiosk-satellite-door-card/issues).
+- Build a ZIP: `python tools/build.py <path-to-this-repo>` from the [plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
+- Test: set `KS_PLUGIN_SDK` to the SDK checkout, then `python tests/test_package.py` and `node --test tests/test_appearance.js`.
+- Release: publish a stable `vX.Y.Z` release; the **Release** workflow attaches the manifest, ZIP and checksum.
+- Bugs and help: [Issues](https://github.com/dimatx/kiosk-satellite-door-card/issues).
 
 ## More Kiosk Satellite plugins
 
-- [Navigation bar](https://github.com/dimatx/kiosk-satellite-navbar) — navigation for pages, menus and camera views.
-- [Action bar](https://github.com/dimatx/kiosk-satellite-action-bar) — controls for lights, shades, locks and more.
-- [Live notifications](https://github.com/dimatx/kiosk-satellite-live-notifications) — rotating entity updates on dashboards and screensavers.
-- [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance.
+- [Navigation bar](https://github.com/dimatx/kiosk-satellite-navbar) — navigation for pages, menus and camera views
+- [Action bar](https://github.com/dimatx/kiosk-satellite-action-bar) — controls for lights, shades, locks and more
+- [Live notifications](https://github.com/dimatx/kiosk-satellite-live-notifications) — rotating entity updates on dashboards and screensavers
+- [Uptime card](https://github.com/dimatx/kiosk-satellite-uptime-card) — monitor status at a glance
+- [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance
 
 ## License
 
