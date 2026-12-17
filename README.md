@@ -1,11 +1,19 @@
 # Door card for Kiosk Satellite
 
 <p align="center">
-  <img src="docs/door-readme-hero.png" width="800" alt="Door cards: all doors closed, an unlocked garage, an unknown patio contact.">
+  <img src="docs/door-readme-hero.png" width="800" alt="Door cards showing closed, unlocked and unknown states">
 </p>
 
-Door and lock status at a glance, with tap-through details and confirmed **Lock all**. **Requires Kiosk Satellite 2026.12.10 or newer.**
+**Know every door and lock without walking the house.**
 
+One card tells you what is open, unlocked or unreadable, and lets you lock up from the same screen. Tap for the affected doors; no hunting through entity lists. **Requires Kiosk Satellite 2026.12.10 or newer.**
+
+## Highlights
+
+- **Spot problems instantly.** Green means closed and locked; red means a door is open or a lock is unlocked or jammed.
+- **Never trust a missing reading.** Unknown or unavailable sensors show amber, not green.
+- **Lock up in one tap.** Confirmed **Lock all** covers every eligible lock ([details](docs/lock-all.md)).
+- **Cover the whole house.** Track up to 24 doors, each with a sensor, a lock, or both.
 ## Install
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/kiosk-satellite-door-card)
@@ -47,7 +55,7 @@ The title is hidden on one-row cards and at one or two columns. Use **Size** in 
 
 ## Privacy
 
-Uses your kiosk's Home Assistant connection for state and lock commands. Sends no data elsewhere.
+Private by design: the card uses your kiosk's Home Assistant connection for state and lock commands and sends no data elsewhere.
 
 ## Development
 
