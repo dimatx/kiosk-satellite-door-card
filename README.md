@@ -71,6 +71,9 @@ Private by design: the card uses your kiosk's Home Assistant connection for stat
 - [Live notifications](https://github.com/dimatx/kiosk-satellite-live-notifications) — rotating entity updates on dashboards and screensavers
 - [Uptime card](https://github.com/dimatx/kiosk-satellite-uptime-card) — monitor status at a glance
 - [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance
+- [Vehicle card](https://github.com/dimatx/kiosk-satellite-vehicle-card) — battery, charging and controls for your car
+- [Battery card](https://github.com/dimatx/kiosk-satellite-battery-card) — low and critical batteries at a glance
+- [Days until card](https://github.com/dimatx/ks-days-until-card) — countdown to your next event
 
 ## License
 
