@@ -14,6 +14,7 @@ One card tells you what is open, unlocked or unreadable, and lets you lock up fr
 - **Never trust a missing reading.** Unknown or unavailable sensors show amber, not green.
 - **Lock up in one tap.** Confirmed **Lock all** covers every eligible lock ([details](docs/lock-all.md)).
 - **Cover the whole house.** Track up to 24 doors, each with a sensor, a lock, or both.
+
 ## Install
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=dimatx/kiosk-satellite-door-card)
@@ -59,10 +60,10 @@ Private by design: the card uses your kiosk's Home Assistant connection for stat
 
 ## Development
 
-- Build a ZIP: `python tools/build.py <path-to-this-repo>` from the [plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
-- Test: set `KS_PLUGIN_SDK` to the SDK checkout, then `python tests/test_package.py` and `node --test tests/test_appearance.js`.
-- Release: publish a stable `vX.Y.Z` release; the **Release** workflow attaches the manifest, ZIP and checksum.
-- Bugs and help: [Issues](https://github.com/dimatx/kiosk-satellite-door-card/issues).
+- **Test:** set `KS_PLUGIN_SDK` to the [plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins) checkout, then run `python tests/test_package.py` and `node --test tests/test_appearance.js`.
+- **Build:** `python tools/build.py <path-to-this-repo>` from the SDK.
+- **Release:** publish a `vX.Y.Z` release and the **Release** workflow attaches the assets. Never upload them by hand.
+- **More:** [Issues](https://github.com/dimatx/kiosk-satellite-door-card/issues).
 
 ## More Kiosk Satellite plugins
 
